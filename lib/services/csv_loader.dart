@@ -5,7 +5,10 @@ class CsvLoader {
   static Future<List<List<dynamic>>> loadCsv(String path) async {
     try {
       final data = await rootBundle.loadString(path);
-      return const CsvToListConverter().convert(data);
+      // Normalize line endings: GitHub Actions checks out files with \n,
+      // but CsvToListConverter defaults to \r\n — normalize to \n first.
+      final normalized = data.replaceAll('\r\n', '\n');
+      return const CsvToListConverter(eol: '\n').convert(normalized);
     } catch (e) {
       print('Error loading CSV: $e');
       return [];
